@@ -1,23 +1,32 @@
-# VideoChat Atlas – Real-Time Video Calling Application
+# 🌊 WaveMeet – Real-Time Video Conferencing Platform
 
-VideoChat Atlas is a real-time video communication application built using WebRTC and Socket.IO. The project allows multiple users to create or join rooms and communicate using live video and audio streams.
+WaveMeet is a modern **real-time video conferencing application** built using **Next.js**, **WebRTC**, and **Socket.IO**. It enables users to instantly create or join meeting rooms and communicate through secure peer-to-peer audio/video streams with integrated real-time messaging.
 
-The application is designed to support peer-to-peer communication while maintaining low latency and real-time interaction between users across different networks.
+Designed with a clean, responsive interface and low-latency communication, WaveMeet delivers a seamless meeting experience across desktop, tablet, and mobile devices.
 
-## Features
+---
 
-* Real-time video and audio communication
-* Room creation with unique room IDs
-* Multi-user room support
-* WebRTC peer-to-peer communication
-* Socket.IO signaling server
-* STUN and TURN server integration for better network compatibility
-* Dynamic room routing using Next.js App Router
-* Docker support for containerized deployment
-* Responsive interface for different screen sizes
-* Camera and microphone access handling
+## 🚀 Features
 
-## Tech Stack
+* 🎥 Real-time HD video and audio communication
+* 💬 Real-time in-meeting chat
+* 🏠 Create and join meetings using unique room IDs
+* 👥 Multi-user video conferencing
+* 🔗 Share meeting links instantly
+* 📋 One-click invite link copying
+* 🎙 Microphone mute / unmute
+* 📹 Camera on / off controls
+* 📞 Leave meeting functionality
+* 📱 Fully responsive UI
+* ⚡ WebRTC peer-to-peer communication
+* 🔄 Socket.IO signaling server
+* 🌐 STUN & TURN server integration
+* 🎨 Modern meeting interface inspired by professional video conferencing platforms
+* 🐳 Docker support for containerized deployment
+
+---
+
+# 🛠 Tech Stack
 
 ### Frontend
 
@@ -25,133 +34,198 @@ The application is designed to support peer-to-peer communication while maintain
 * React
 * TypeScript
 * Tailwind CSS
+* Lucide React
 
-### Backend / Communication
+### Backend
 
-* Socket.IO
-* WebRTC
 * Node.js
-* Express Server
+* Express.js
+* Socket.IO
 
-### Deployment / Infrastructure
+### Real-Time Communication
+
+* WebRTC
+* STUN Servers
+* Metered TURN Servers
+
+### Deployment
 
 * Docker
 * Docker Compose
-* Render Deployment
-* Metered TURN Servers
+* Render
 
-## Project Structure
+---
+
+# 📂 Project Structure
 
 ```text
-videochat/
-│
+video_chat/
+
 ├── app/
-│   ├── page.tsx
-│   └── room/
-│       └── [roomId]/
-│           └── page.tsx
+│   ├── components/
+│   │   ├── FeatureGrid.tsx
+│   │   ├── Footer.tsx
+│   │   ├── Hero.tsx
+│   │   ├── JoinCard.tsx
+│   │   ├── MeetingControls.tsx
+│   │   ├── MeetingHeader.tsx
+│   │   ├── Navbar.tsx
+│   │   ├── StatsSection.tsx
+│   │   └── VideoStage.tsx
+│   │
+│   ├── room/
+│   │   └── [roomId]/
+│   │       └── page.tsx
+│   │
+│   ├── globals.css
+│   ├── home-client.tsx
+│   └── page.tsx
 │
+├── public/
 ├── server.ts
-├── docker-compose.yml
 ├── Dockerfile
+├── docker-compose.yml
 ├── package.json
 └── README.md
 ```
 
-## Installation
+---
 
-Clone the repository:
+# ⚙️ Installation
+
+Clone the repository
 
 ```bash
-git clone https://github.com/Dhanasirikoppisetti/video_chat
-cd videochat
+git clone https://github.com/charmi2506/webrtc-video-chat.git
 ```
 
-Install dependencies:
+Move into the project
+
+```bash
+cd webrtc-video-chat
+```
+
+Install dependencies
 
 ```bash
 npm install
 ```
 
-Run development server:
+Run the development server
 
 ```bash
 npm run dev
 ```
 
-Open:
+Open your browser
 
 ```text
 http://localhost:3000
 ```
 
-## Running with Docker
+---
 
-Build and run:
+# 🐳 Run with Docker
+
+Build and start the application
 
 ```bash
 docker compose up --build
 ```
 
-Access application:
+Open
 
 ```text
 http://localhost:3000
 ```
 
-## Deployment
+---
 
-The project can be deployed using Render.
+# 🌐 Deployment
 
-Steps:
+WaveMeet can be deployed on Render.
 
-1. Push code to GitHub
-2. Connect repository to Render
-3. Configure build command:
+### Build Command
 
-```text
+```bash
 npm install && npm run build
 ```
 
-4. Configure start command:
+### Start Command
 
-```text
+```bash
 npm start
 ```
 
-5. Deploy application
+---
 
-## WebRTC Connectivity
+# 🔗 WebRTC Connectivity
 
-This project uses:
+WaveMeet uses a complete WebRTC communication pipeline consisting of:
 
-* STUN server for public IP discovery
-* TURN server for network traversal across different ISPs and NAT configurations
+* **Socket.IO** for signaling
+* **STUN servers** for public IP discovery
+* **TURN servers** for NAT traversal
+* **WebRTC** for peer-to-peer media communication
 
-TURN integration improves connectivity between users on different networks.
+This enables reliable communication across different ISPs, firewalls, and network configurations.
 
-## Challenges Faced
+---
 
-Some common challenges during development included:
+# 🎨 UI Highlights
 
-* NAT traversal issues
-* WebRTC peer connection failures
-* Cross-network communication problems
-* Deployment configuration
-* Socket signaling synchronization
+* Modern landing page
+* Responsive meeting dashboard
+* Floating local video preview
+* Responsive remote video stage
+* Professional meeting controls
+* Modern chat interface
+* Responsive layouts for desktop, tablet, and mobile
+* Copy invite link confirmation
+* Smooth animations and transitions
 
-These were resolved using TURN servers and improved signaling logic.
+---
 
-## Future Improvements
+# 🚧 Challenges Faced
 
-* Text chat support
+During development, several technical challenges were addressed:
+
+* Establishing stable WebRTC peer connections
+* Socket.IO signaling synchronization
+* ICE candidate exchange
+* NAT traversal using TURN servers
+* Multi-peer room management
+* Media device permission handling
+* Responsive meeting room design
+* Cross-network communication reliability
+
+---
+
+# 🚀 Future Enhancements
+
 * Screen sharing
-* Call recording
+* Fullscreen video mode
+* Participant grid layout
+* Meeting recording
 * User authentication
-* Better room management
-* Improved UI/UX
-* Connection quality indicators
+* Meeting scheduling
+* Typing indicators
+* Connection quality monitoring
+* AI-powered background noise suppression
+* Virtual backgrounds
 
-## Author
+---
 
-Developed as part of a real-time communication project using modern web technologies.
+# 👩‍💻 Author
+
+**Charmi Gubbala**
+
+AI & Full Stack Developer
+
+---
+
+## ⭐ Support
+
+If you found this project useful, consider giving it a **⭐ Star** on GitHub.
+
+It helps others discover the project and supports future development.
