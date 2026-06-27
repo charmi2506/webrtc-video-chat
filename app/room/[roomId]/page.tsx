@@ -10,6 +10,10 @@ import {
 
 import { useRouter } from "next/navigation";
 import { io, Socket } from "socket.io-client";
+import MeetingHeader from "@/app/components/MeetingHeader";
+import VideoStage from "@/app/components/VideoStage";
+import MeetingControls from "@/app/components/MeetingControls";
+import { Send } from "lucide-react";
 
 type ConnectionState =
   | "connecting"
@@ -69,6 +73,8 @@ export default function RoomPage({
 
   const [socketConnected, setSocketConnected] =
     useState(false);
+    
+const [copied, setCopied] = useState(false);
 
   const [errorMessage, setErrorMessage] =
     useState<string | null>(null);
@@ -545,12 +551,18 @@ export default function RoomPage({
   };
 
   const copyRoomLink = async () => {
+  try {
     await navigator.clipboard.writeText(window.location.href);
-    setRoomLinkCopied(true);
-    window.setTimeout(() => {
-      setRoomLinkCopied(false);
-    }, 1500);
-  };
+
+    setCopied(true);
+
+    setTimeout(() => {
+      setCopied(false);
+    }, 2000);
+  } catch (err) {
+    console.error(err);
+  }
+};
 
   const sendMessage = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -601,204 +613,292 @@ export default function RoomPage({
   const remoteCount = remoteStreams.length;
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,#18233a_0%,#08111f_40%,#04060b_100%)] text-white">
-      <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-4 px-4 py-4 md:px-6 lg:px-8">
-        <header className="flex flex-col gap-3 rounded-3xl border border-white/10 bg-slate-950/70 p-4 shadow-2xl shadow-amber-950/30 backdrop-blur-xl md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="text-xs uppercase tracking-[0.35em] text-slate-500">
-              Active room
-            </p>
-            <h1 className="mt-2 text-2xl font-semibold text-balance md:text-3xl">
-              Room: {roomId}
-            </h1>
-            <p className="mt-1 text-sm text-slate-400">
-              {remoteCount} remote peer{remoteCount === 1 ? "" : "s"} connected
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <span
-              className={`rounded-full border px-4 py-2 text-sm ${
-                status === "ready"
-                  ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
-                  : status === "error"
-                  ? "border-rose-400/30 bg-rose-400/10 text-rose-200"
-                  : "border-amber-400/30 bg-amber-400/10 text-amber-200"
-              }`}
-              data-test-id="connection-status"
-            >
-              {status === "ready"
-                ? "Connected"
-                : status === "error"
-                ? "Permission required"
-                : "Connecting"}
-            </span>
-
-            <button
-              onClick={copyRoomLink}
-              className="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white transition hover:border-amber-400/40 hover:bg-amber-400/10"
-              data-test-id="copy-room-link-button"
-            >
-              {roomLinkCopied ? "Link copied" : "Copy invite link"}
-            </button>
-
-            <button
-              onClick={leaveRoom}
-              className="rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-2 text-sm font-medium text-rose-100 transition hover:bg-rose-400/20"
-              data-test-id="hangup-button"
-            >
-              Hang up
-            </button>
-          </div>
-        </header>
-
+    <div className="h-screen overflow-hidden bg-[#090B14] text-white">
+      <main className="mx-auto flex h-full max-w-7xl flex-col px-6 py-5">
+  <MeetingHeader
+  roomId={roomId}
+  socketConnected={socketConnected}
+  copied={copied}
+  copyRoomLink={copyRoomLink}
+  leaveRoom={leaveRoom}
+/>
         {errorMessage ? (
           <div className="rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-100">
             {errorMessage}
           </div>
         ) : null}
 
-        <div className="grid flex-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_380px]">
-          <section className="flex min-h-[40rem] flex-col gap-4 rounded-3xl border border-white/10 bg-slate-950/70 p-4 shadow-2xl shadow-amber-950/20 backdrop-blur-xl">
-            <div className="grid gap-4 xl:grid-cols-[1.1fr_1fr]">
-              <article className="rounded-3xl border border-white/10 bg-black/30 p-3" data-test-id="local-video-container">
-                <div className="mb-3 flex items-center justify-between text-sm text-slate-300">
-                  <span>Local preview</span>
-                  <span>{isMicMuted ? "Mic muted" : "Mic live"}</span>
-                </div>
-                <video
-                  ref={localVideoRef}
-                  autoPlay
-                  muted
-                  playsInline
-                  className="aspect-video w-full rounded-2xl bg-black object-cover"
-                  data-test-id="local-video"
-                />
-              </article>
+        <div
+  className="
+    mt-5
+    grid
+    flex-1
+    min-h-0
+    gap-5
+    overflow-hidden
+    grid-cols-1
+    lg:grid-cols-[minmax(0,1fr)_390px]
+    xl:grid-cols-[minmax(0,1fr)_420px]
+  "
+>
+          <VideoStage
+  localVideoRef={localVideoRef}
+  remoteStreams={remoteStreams}
+  remoteCount={remoteCount}
+  isMicMuted={isMicMuted}
+/>
+         <aside
+  className="
+    flex
+    h-full
+    min-h-0
+    min-w-0
+    flex-col
+    overflow-hidden
+    rounded-[30px]
+    border
+    border-white/10
+    bg-slate-950/80
+    shadow-2xl
+    backdrop-blur-xl
+  "
+>
+  {/* Header */}
 
-              <div className="rounded-3xl border border-dashed border-white/10 bg-white/5 p-4">
-                <div className="mb-3 flex items-center justify-between text-sm text-slate-300">
-                  <span>Remote peers</span>
-                  <span>{remoteCount}</span>
-                </div>
+  <div className="flex items-center justify-between border-b border-slate-800 px-6 py-5">
 
-                <div
-                  className="grid gap-3 sm:grid-cols-2"
-                  data-test-id="remote-video-grid"
-                >
-                  {remoteStreams.length ? (
-                    remoteStreams.map((remote) => (
-                      <Video
-                        key={remote.id}
-                        stream={remote.stream}
-                        label={remote.id}
-                        state={remote.connectionState}
-                      />
-                    ))
-                  ) : (
-                    <div className="flex min-h-56 items-center justify-center rounded-2xl border border-white/10 bg-slate-950/30 px-6 text-center text-sm text-slate-400 sm:col-span-2">
-                      Waiting for other participants to join this room.
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
+    <div>
 
-            <div className="mt-auto flex flex-wrap gap-3 rounded-3xl border border-white/10 bg-white/5 p-3">
-              <button
-                onClick={toggleMic}
-                className="rounded-2xl bg-white px-4 py-3 text-sm font-medium text-slate-950 transition hover:bg-slate-200"
-                data-test-id="mute-button"
-              >
-                {isMicMuted ? "Unmute mic" : "Mute mic"}
-              </button>
+      <h2 className="text-3xl font-bold text-white">
+        Chat
+      </h2>
 
-              <button
-                onClick={toggleCamera}
-                className="rounded-2xl bg-white px-4 py-3 text-sm font-medium text-slate-950 transition hover:bg-slate-200"
-                data-test-id="camera-toggle-button"
-              >
-                {isCameraOff ? "Turn camera on" : "Turn camera off"}
-              </button>
+      <p className="mt-1 text-sm text-slate-400">
+        {remoteCount + 1} participant
+        {remoteCount === 0 ? "" : "s"} online
+      </p>
 
-              <button
-                onClick={copyRoomLink}
-                className="rounded-2xl border border-white/10 bg-slate-900 px-4 py-3 text-sm font-medium text-white transition hover:border-amber-400/40 hover:bg-amber-400/10"
-                data-test-id="copy-link-button-secondary"
-              >
-                Share room link
-              </button>
-            </div>
-          </section>
+    </div>
 
-          <aside className="flex min-h-[40rem] flex-col rounded-3xl border border-white/10 bg-slate-950/70 p-4 shadow-2xl shadow-amber-950/20 backdrop-blur-xl">
-            <div className="border-b border-white/10 pb-4">
-              <h2 className="text-xl font-semibold">Chat</h2>
-              <p className="mt-1 text-sm text-slate-400">
-                Shared room messages and quick coordination.
-              </p>
-            </div>
+    <span className="h-3 w-3 rounded-full bg-emerald-400 animate-pulse" />
+
+  </div>
+
+  {/* Messages */}
+
+  <div
+    data-test-id="chat-message-list"
+    className="
+    flex-1
+    min-h-0
+    overflow-y-auto
+    overflow-x-hidden
+    px-5
+    py-5
+    space-y-4
+  "
+  >
+
+    {chatMessages.length ? (
+
+      chatMessages.map((message) => {
+
+        const isMe =
+          message.sender === socketRef.current?.id ||
+          message.sender === "local";
+
+        return (
+
+          <div
+            key={message.id}
+            className={`flex ${
+              isMe
+                ? "justify-end"
+                : "justify-start"
+            }`}
+          >
 
             <div
-              className="flex-1 space-y-3 overflow-y-auto py-4"
-              data-test-id="chat-message-list"
+            className={`
+  max-w-[80%]
+  lg:max-w-[82%]
+  break-words
+  rounded-3xl
+  px-4
+  py-3
+  transition-all
+  duration-200
+  hover:scale-[1.02]
+  ${
+    isMe
+      ? "bg-gradient-to-r from-cyan-600 to-blue-600"
+      : "bg-slate-800 hover:bg-slate-700/70"
+  }
+`}
             >
-              {chatMessages.length ? (
-                chatMessages.map((message) => (
-                  <div
-                    key={message.id}
-                    className="rounded-2xl border border-white/10 bg-white/5 p-3"
-                  >
-                    <div className="flex items-center justify-between gap-3 text-xs text-slate-400">
-                      <span className="font-medium text-slate-200">
-                        {message.sender === socketRef.current?.id || message.sender === "local"
-                          ? "You"
-                          : message.sender}
-                      </span>
-                      <span>
-                        {new Date(message.timestamp).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-sm leading-6 text-slate-200">
-                      {message.message}
-                    </p>
-                  </div>
-                ))
-              ) : (
-                <div className="rounded-2xl border border-dashed border-white/10 bg-white/5 px-4 py-6 text-sm text-slate-400">
-                  No messages yet. Say hello to the room.
-                </div>
-              )}
+
+              <div className="mb-2 flex items-center justify-between gap-4">
+
+                <span
+                  className={`text-sm font-semibold ${
+                    isMe
+                      ? "text-white"
+                      : "text-cyan-400"
+                  }`}
+                >
+                  {isMe ? "You" : "Guest"}
+                </span>
+
+                <span
+                  className={`shrink-0 text-xs ${
+                    isMe
+                      ? "text-cyan-100/80"
+                      : "text-slate-400"
+                  }`}
+                >
+                  {new Date(message.timestamp).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+
+              </div>
+
+              <p
+                className={`
+                  break-words
+                  whitespace-pre-wrap
+                  text-[15px]
+                  leading-6
+                  ${
+                    isMe
+                      ? "text-white"
+                      : "text-slate-200"
+                  }
+                `}
+              >
+                {message.message}
+              </p>
+
             </div>
 
-            <form
-              onSubmit={sendMessage}
-              className="border-t border-white/10 pt-4"
-              data-test-id="chat-form"
-            >
-              <textarea
-                value={messageDraft}
-                onChange={(event) =>
-                  setMessageDraft(event.target.value)
-                }
-                placeholder="Type a message..."
-                className="min-h-24 w-full resize-none rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-amber-400/60 focus:bg-white/10"
-                data-test-id="chat-input"
-              />
-              <button
-                type="submit"
-                disabled={!socketConnected}
-                className="mt-3 flex w-full items-center justify-center rounded-2xl bg-amber-400 px-4 py-3 text-sm font-medium text-slate-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:bg-slate-500 disabled:text-slate-300"
-                data-test-id="send-message-button"
-              >
-                {socketConnected ? "Send message" : "Connecting..."}
-              </button>
-            </form>
-          </aside>
+          </div>
+
+        );
+
+      })
+
+    ) : (
+
+      <div className="flex h-full items-center justify-center">
+
+        <div className="text-center">
+
+          <div className="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-slate-800">
+
+            <span className="text-5xl">
+              💬
+            </span>
+
+          </div>
+
+          <h3 className="text-2xl font-semibold text-white">
+
+            Start chatting
+
+          </h3>
+
+          <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-slate-400">
+
+            Send your first message to everyone in this meeting.
+
+          </p>
+
         </div>
+
+      </div>
+
+    )}
+
+  </div>
+
+  {/* Input */}
+
+  <div className="border-t border-slate-800 p-5">
+
+    <form
+      onSubmit={sendMessage}
+      className="flex items-center gap-3"
+    >
+
+      <input
+        value={messageDraft}
+        onChange={(e) =>
+          setMessageDraft(e.target.value)
+        }
+        placeholder="Type a message..."
+        className="
+          h-14
+          flex-1
+          rounded-2xl
+          border
+          border-slate-700
+          bg-slate-800
+          px-5
+          text-white
+          placeholder:text-slate-500
+          outline-none
+          transition-all
+          duration-200
+          focus:border-cyan-500
+          focus:ring-2
+          focus:ring-cyan-500/20
+        "
+      />
+
+      <button
+        type="submit"
+        disabled={!socketConnected}
+        className="
+          flex
+          h-14
+          w-14
+          shrink-0
+          items-center
+          justify-center
+          rounded-2xl
+          bg-gradient-to-r
+          from-indigo-600
+          to-cyan-500
+          text-white
+          transition-all
+          duration-200
+          hover:scale-105
+          hover:shadow-lg
+          hover:shadow-cyan-500/30
+          disabled:cursor-not-allowed
+          disabled:opacity-40
+        "
+      >
+
+        <Send size={22} />
+
+      </button>
+
+    </form>
+
+  </div>
+
+</aside>
+        </div>
+        <MeetingControls
+  isMicMuted={isMicMuted}
+  isCameraOff={isCameraOff}
+  toggleMic={toggleMic}
+  toggleCamera={toggleCamera}
+  copyRoomLink={copyRoomLink}
+  leaveRoom={leaveRoom}
+/>
       </main>
     </div>
   );
